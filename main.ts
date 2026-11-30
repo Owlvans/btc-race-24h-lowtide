@@ -156,13 +156,16 @@ await runBars({
     if (bar !== undefined) pushClose(Number(bar.c));
 
     if (!live) {
-      const dev = DEV_BARS[state.seq] as readonly [number, number] | undefined;
-      const matches =
+      // Fingerprint check at schedule-action bars only: the bars in
+      // between carry no orders, so a tape that matches at every
+      // action bar is the dev tape for everything the bot does.
+      const dev = DEV_BARS.get(state.seq);
+      if (
         dev !== undefined &&
-        bar !== undefined &&
-        BigInt(bar.o) === BigInt(dev[0]) &&
-        BigInt(bar.c) === BigInt(dev[1]);
-      if (!matches) {
+        (bar === undefined ||
+          BigInt(bar.o) !== BigInt(dev[0]) ||
+          BigInt(bar.c) !== BigInt(dev[1]))
+      ) {
         live = true;
       }
     }
